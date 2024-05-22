@@ -11,7 +11,7 @@ import java.io.IOException;
 public class Main extends JFrame{
     boolean lose = false;
     Stack discardPile = new Stack();
-    boolean deckClicked = false;
+    static boolean deckClicked = false;
 
     private JLabel title;
     private JButton deck;
@@ -28,9 +28,13 @@ public class Main extends JFrame{
     private JButton button10;
     private JLabel discard;
     private JLabel instructions;
+    private JRadioButton top;
+    private JRadioButton mid;
+    private JRadioButton bottom;
 
     private JButton [] oneButtons = {button1, button2, button3, button4, button5};
     private JButton [] twoButtons = {button6, button7, button8, button9, button10};
+    private JRadioButton [] radio = {top, mid, bottom};
 
     public Main() {
         setTitle("EXPLODING KITTENS");
@@ -45,6 +49,10 @@ public class Main extends JFrame{
         drawPile d = new drawPile();
         playerHand h1 = new playerHand();
         playerHand h2 = new playerHand();
+
+//        for(JRadioButton j : radio){
+//            j.setVisible(false);
+//        }
 
         readCards(d);
         d.shuffleDeck();
@@ -75,9 +83,6 @@ public class Main extends JFrame{
                     String type = c.getType();
                     if(!type.equals("defuse") && !type.equals("empty")){ //not allowed to play defuses
                         removeHand(c, h1);
-
-                        System.out.println("HEY" + h1.getHand());
-
                         updateCardImage(oneButtons, h1);
                         updateStack(c);
                         if(checkEmpty(h1)==true){
@@ -148,14 +153,11 @@ public class Main extends JFrame{
             button.addActionListener(listener);
         }
 
-        deck.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent actionEvent) {
-                deckClicked = true;
-            }
-        });
-
         System.out.println(d.getTopCard());
-        play(h1, d, oneButtons);
+
+        playCard(oneButtons);
+        deckClicked = true;
+        drawCard(h1, d, oneButtons, radio);
 
     }
 
@@ -288,27 +290,56 @@ public class Main extends JFrame{
         discard.setIcon(icon);
     }
 
-    public void play(playerHand h, drawPile d, JButton [] btns){
-        while(deckClicked == false){
-            for (JButton b : btns){
+    public void playCard(JButton [] btns) {
+        while (deckClicked == false) {
+            for (JButton b : btns) {
                 b.setEnabled(true);
             }
-        }
-        card c = d.getTopCard();
-        System.out.println("LOOP OUT");
-        System.out.println(c);
-        if(c.getType().equals("kitten")){
-            updateStack(c);
-        }
-        else{
-            System.out.println(h.getHand());
-            for (card x : h.getHand()){
-                if(x.getType().equals("empty")){
-                    h.replaceCard(x,c);
-                    updateCardImage(btns, h);
-                    d.removeCard(c);
-                }
-            }
+            break;
         }
     }
+
+    public void drawCard(playerHand h, drawPile d, JButton [] btns, JRadioButton [] radio){
+        deck.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent actionEvent) {
+                if(deckClicked == true){
+                    card c = d.getTopCard();
+                    if(c.getType().equals("kitten")){
+                        for (JRadioButton j : radio){
+                            j.setVisible(true);
+                        }
+                        updateStack(c);
+                        //after clicking radio
+//                        j.setVisible(false);
+                    }
+                    else{
+                        System.out.println(h.getHand());
+                        for (card x : h.getHand()){
+                            if(x.getType().equals("empty")){
+                                h.replaceCard(x,c);
+                                updateCardImage(btns, h);
+                                d.removeCard(c);
+                            }
+                        }
+                    }
+                }
+                deckClicked = false;
+            }
+        });
+
+
+    }
+
+//    public static void play(playerHand h, drawPile d, JButton [] btns){
+//        while(deckClicked == false){
+//            for(JButton b: btns){
+//                b.setEnabled(true);
+//            }
+//            break;
+//        }
+//        while(deckClicked == true){
+//            System.out.println("is work");
+//        }
+//    }
 }
+
