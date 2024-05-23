@@ -11,7 +11,7 @@ import java.io.IOException;
 public class Main extends JFrame{
     boolean lose = false;
     Stack discardPile = new Stack();
-    static boolean deckClicked = false;
+//    static boolean deckClicked = false;
 
     private JLabel title;
     private JButton deck;
@@ -31,10 +31,14 @@ public class Main extends JFrame{
     private JRadioButton top;
     private JRadioButton mid;
     private JRadioButton bottom;
+    private JButton changePlayer2;
+    private JButton changePlayer1;
 
     private JButton [] oneButtons = {button1, button2, button3, button4, button5};
     private JButton [] twoButtons = {button6, button7, button8, button9, button10};
     private JRadioButton [] radio = {top, mid, bottom};
+
+    private int playerNum = 1;
 
     public Main() {
         setTitle("EXPLODING KITTENS");
@@ -50,9 +54,9 @@ public class Main extends JFrame{
         playerHand h1 = new playerHand();
         playerHand h2 = new playerHand();
 
-//        for(JRadioButton j : radio){
-//            j.setVisible(false);
-//        }
+        for(JRadioButton j : radio){
+            j.setVisible(false);
+        }
 
         readCards(d);
         d.shuffleDeck();
@@ -63,7 +67,6 @@ public class Main extends JFrame{
         updateCardImage(oneButtons, h1);
         updateCardImage(twoButtons, h2);
 
-        System.out.println(d.getDrawPile());
 
         ActionListener listener = new ActionListener(){ //button action for hand 1
             public void actionPerformed (ActionEvent e){
@@ -83,21 +86,29 @@ public class Main extends JFrame{
                     String type = c.getType();
                     if(!type.equals("defuse") && !type.equals("empty")){ //not allowed to play defuses
                         removeHand(c, h1);
+
+                        System.out.println(h1.getHand());
+
                         updateCardImage(oneButtons, h1);
                         updateStack(c);
                         if(checkEmpty(h1)==true){
-                            lose = true;
+                            lose(1);
                         }
                         else{
                             switch (type){
                                 case "future":
                                     seeTheFuture(d);
+//                                    deckClicked = true;
                                     break;
                                 case "shuffle":
                                     d.shuffleDeck();
+//                                    deckClicked = true;
                                     break;
                                 case "favour":
                                     doFavour(h1, h2);
+                                    break;
+                                case "attack":
+//                                    deckClicked = false;
                                     break;
                                 default:
                                     System.out.println("Something probably broke");
@@ -121,20 +132,27 @@ public class Main extends JFrame{
                         updateCardImage(twoButtons, h2);
                         updateStack(c);
                         if(checkEmpty(h2)==true){
-                            lose = true;
+                            lose(2);
                         }
                         else{
                             switch (type){
                                 case "future":
                                     seeTheFuture(d);
+//                                    deckClicked = true;
                                     break;
                                 case "shuffle":
                                     d.shuffleDeck();
+//                                    deckClicked = true;
                                     break;
                                 case "favour":
                                     doFavour(h2, h1);
+//                                    deckClicked = true;
+                                    break;
+                                case "attack":
+//                                    System.out.println(deckClicked);
                                     break;
                                 default:
+//                                    deckClicked = true;
                                     System.out.println("Something probably broke");
                                     break;
                             }
@@ -153,12 +171,130 @@ public class Main extends JFrame{
             button.addActionListener(listener);
         }
 
-        System.out.println(d.getTopCard());
+        System.out.println(playerNum);
 
-        playCard(oneButtons);
-        deckClicked = true;
-        drawCard(h1, d, oneButtons, radio);
+        deck.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent actionEvent) {
+                if(playerNum ==1){
+                    System.out.println("HEY");
+                    card c = d.getTopCard();
+                    if(c.getType().equals("kitten")){
+                        if(haveDefuse(h1)==false){
+                            lose(1);
+                        }
+                        else{
+                            for (JRadioButton j : radio){
+                                j.setVisible(true);
+                            }
+                            updateStack(c);
+                        }
 
+                        //after clicking radio
+//                        j.setVisible(false);
+                    }
+                    else{
+                        for (card x : h1.getHand()){ //go through hand
+                            if(x.getType().equals("empty")){ //if there's an empty slot
+                                h1.replaceCard(x,c); //replace the empty card with the card drawn
+                                updateCardImage(oneButtons, h1);
+                                d.removeCard(c); //remove the card from the drawpile
+                                break;
+                            }
+                        }
+                    }
+                    turnCard(oneButtons, twoButtons);
+                    for(JButton j : oneButtons){
+                        j.setEnabled(false);
+                    }
+                    for(JButton b : twoButtons){
+                        b.setEnabled(true);
+                    }
+                    playerNum = 2;
+                }
+                else if(playerNum == 2){
+                    card c = d.getTopCard();
+                    if(c.getType().equals("kitten")){
+                        if(haveDefuse(h2)==false){
+                            lose(2);
+                        }
+                        else{
+                            for (JRadioButton j : radio){
+                                j.setVisible(true);
+                            }
+                            updateStack(c);
+                        }
+
+                        //after clicking radio
+//                        j.setVisible(false);
+                    }
+                    else{
+                        for (card x : h2.getHand()){ //go through hand
+                            if(x.getType().equals("empty")){ //if there's an empty slot
+                                h2.replaceCard(x,c); //replace the empty card with the card drawn
+                                updateCardImage(twoButtons, h2);
+                                d.removeCard(c); //remove the card from the drawpile
+                                break;
+                            }
+                        }
+                    }
+                    turnCard(oneButtons, twoButtons);
+                    for(JButton j : twoButtons){
+                        j.setEnabled(false);
+                    }
+                    for(JButton b : oneButtons){
+                        b.setEnabled(true);
+                    }
+                    playerNum = 1;
+                }
+            }
+        });
+//        while (playerNum == 1){ //HOW DO I DO THIS IT DOESN"T WORK
+//            System.out.println("HIHIHI");
+//            while(deckClicked == false){
+//                playCard(oneButtons);
+//                if(deckClicked == true){
+//                    break;
+//                }
+////                break; //this just immediately skips it to drawcard but without it the game doesn't even load
+//            }
+////            deckClicked = true;
+//            drawCard(h1, d, oneButtons, radio, 2);
+//            break;
+//        }
+//
+//        changePlayer(oneButtons, 1);
+//
+////        if (deckClicked == false){ //i dont know how to make it wait until the deck is clicked or maybe if changeplayer clicked then do this
+////            System.out.println("HEY");
+////            for (JButton btn : oneButtons){ //i want this to happen AFTER THEY CLICK DECK
+////                btn.setEnabled(false);
+////            }
+////        }
+//
+//        while (playerNum == 2){
+//            System.out.println("WHY DON'T YOU REACH HERE");
+//            while(deckClicked == false){
+//                playCard(twoButtons);
+//                break;
+//            }
+////
+////            deckClicked = true;
+//            drawCard(h2, d, twoButtons, radio, 1);
+//            break;
+//        }
+//
+
+
+        changePlayer1.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent actionEvent) {
+                updateCardImage(oneButtons, h1);
+            }
+        });
+        changePlayer2.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent actionEvent) {
+                updateCardImage(twoButtons, h2);
+            }
+        });
     }
 
 
@@ -236,7 +372,6 @@ public class Main extends JFrame{
         give.removeIf(n -> (n.getType().equals("empty"))); //make sure to choose out of the ones that aren't empty
         Random r = new Random();
         int index = r.nextInt(0, give.size()); //generate random index number of the ones to choose out of
-        System.out.println(index);
         for (card c : take.getHand()){
             if (c.getType().equals("empty")){ //find the empty slot
                 take.replaceCard(c, give.get(index)); //replace the empty slot with the chosen card (card at the random index in giving hand)
@@ -290,46 +425,29 @@ public class Main extends JFrame{
         discard.setIcon(icon);
     }
 
-    public void playCard(JButton [] btns) {
-        while (deckClicked == false) {
-            for (JButton b : btns) {
-                b.setEnabled(true);
-            }
-            break;
+//    public void playCard(JButton [] btns) {
+//        for (JButton b : btns) {
+//            b.setEnabled(true);
+//        }
+//    }
+
+//    public void drawCard(playerHand h, drawPile d, JButton [] btns, JRadioButton [] radio, int x){
+//
+//    }
+
+
+    public void turnCard(JButton [] hand1, JButton [] hand2){
+        for(JButton b: hand1){
+            setImage(b, "empty.jpg");
+        }
+        for(JButton b: hand2){
+            setImage(b, "empty.jpg");
         }
     }
 
-    public void drawCard(playerHand h, drawPile d, JButton [] btns, JRadioButton [] radio){
-        deck.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent actionEvent) {
-                if(deckClicked == true){
-                    card c = d.getTopCard();
-                    if(c.getType().equals("kitten")){
-                        for (JRadioButton j : radio){
-                            j.setVisible(true);
-                        }
-                        updateStack(c);
-                        //after clicking radio
-//                        j.setVisible(false);
-                    }
-                    else{
-                        System.out.println(h.getHand());
-                        for (card x : h.getHand()){
-                            if(x.getType().equals("empty")){
-                                h.replaceCard(x,c);
-                                updateCardImage(btns, h);
-                                d.removeCard(c);
-                            }
-                        }
-                    }
-                }
-                deckClicked = false;
-            }
-        });
-
-
+    public void lose(int x){
+        System.out.println("player " + x + "loses");
     }
-
 //    public static void play(playerHand h, drawPile d, JButton [] btns){
 //        while(deckClicked == false){
 //            for(JButton b: btns){

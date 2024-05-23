@@ -154,6 +154,22 @@
           <text value="Put on bottom"/>
         </properties>
       </component>
+      <component id="2cc63" class="javax.swing.JButton" binding="changePlayer2">
+        <constraints>
+          <grid row="3" column="9" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <text value="Player 2 Reveal"/>
+        </properties>
+      </component>
+      <component id="9695e" class="javax.swing.JButton" binding="changePlayer1">
+        <constraints>
+          <grid row="2" column="9" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <text value="Player 1 Reveal"/>
+        </properties>
+      </component>
     </children>
   </grid>
   <buttonGroups>
