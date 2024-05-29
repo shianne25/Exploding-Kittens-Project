@@ -9,13 +9,14 @@ public class endScreen extends JFrame{
     private JButton restartGameButton;
     private JPanel panel1;
     private JLabel label;
+    private static int playerNum;
 
     public void close(){
         WindowEvent closeWindow = new WindowEvent(this,WindowEvent.WINDOW_CLOSING);
         Toolkit.getDefaultToolkit().getSystemEventQueue().postEvent(closeWindow);
     }
 
-    public endScreen() {
+    public endScreen(int num) {
 
         try {
             UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");  // Windows Look and feel
@@ -25,18 +26,29 @@ public class endScreen extends JFrame{
 
         setTitle("End Screen");
         setLocationRelativeTo(null);
-        setSize(1000, 800);
+        setSize(800, 800);
         setVisible(true);
         setContentPane(panel1);
         setLocationRelativeTo(null);
 
         setDefaultCloseOperation(startScreen.DISPOSE_ON_CLOSE);
 
-        restartGameButton.setSize(400,400);
-        ImageIcon original = new ImageIcon("src/images/empty.jpg");
-        Image img = original.getImage().getScaledInstance(400, 400, Image.SCALE_DEFAULT);
-        ImageIcon icon = new ImageIcon(img);
-        restartGameButton.setIcon(icon);
+        playerNum = num;
+
+        if(playerNum == 1){ //game ended on 1's turn, so 2 wins
+            restartGameButton.setSize(800,800);
+            ImageIcon original = new ImageIcon("src/images/win2.jpg");
+            Image img = original.getImage().getScaledInstance(700, 700, Image.SCALE_DEFAULT);
+            ImageIcon icon = new ImageIcon(img);
+            restartGameButton.setIcon(icon);
+        }
+        else if(playerNum == 2){ //game ended on player 2's turn, so 1 wins
+            restartGameButton.setSize(800,800);
+            ImageIcon original = new ImageIcon("src/images/win1.jpg");
+            Image img = original.getImage().getScaledInstance(700, 700, Image.SCALE_DEFAULT);
+            ImageIcon icon = new ImageIcon(img);
+            restartGameButton.setIcon(icon);
+        }
 
         restartGameButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent actionEvent) {
@@ -51,7 +63,7 @@ public class endScreen extends JFrame{
     public static void main(String[] args) {
         SwingUtilities.invokeLater(new Runnable() {
             public void run() {
-                new endScreen();
+                new endScreen(playerNum);
             }
         });
     }

@@ -16,30 +16,6 @@
           <text value=""/>
         </properties>
       </component>
-      <component id="41518" class="javax.swing.JButton" binding="button6" default-binding="true">
-        <constraints>
-          <grid row="4" column="6" row-span="4" col-span="2" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-        </constraints>
-        <properties>
-          <text value=""/>
-        </properties>
-      </component>
-      <component id="f4f77" class="javax.swing.JButton" binding="button8" default-binding="true">
-        <constraints>
-          <grid row="4" column="9" row-span="6" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-        </constraints>
-        <properties>
-          <text value=""/>
-        </properties>
-      </component>
-      <component id="381d5" class="javax.swing.JButton" binding="button9" default-binding="true">
-        <constraints>
-          <grid row="4" column="10" row-span="5" col-span="2" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-        </constraints>
-        <properties>
-          <text value=""/>
-        </properties>
-      </component>
       <component id="9973a" class="javax.swing.JButton" binding="button2" default-binding="true">
         <constraints>
           <grid row="5" column="0" row-span="5" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
@@ -72,46 +48,6 @@
           <text value=""/>
         </properties>
       </component>
-      <component id="67c24" class="javax.swing.JButton" binding="button7" default-binding="true">
-        <constraints>
-          <grid row="8" column="6" row-span="2" col-span="2" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-        </constraints>
-        <properties>
-          <text value=""/>
-        </properties>
-      </component>
-      <component id="d34e" class="javax.swing.JButton" binding="button10" default-binding="true">
-        <constraints>
-          <grid row="9" column="10" row-span="1" col-span="2" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-        </constraints>
-        <properties>
-          <text value=""/>
-        </properties>
-      </component>
-      <component id="f8215" class="javax.swing.JLabel" binding="instructions">
-        <constraints>
-          <grid row="1" column="10" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
-        </constraints>
-        <properties>
-          <text value="INSTRUCTIONS"/>
-        </properties>
-      </component>
-      <component id="2cc63" class="javax.swing.JButton" binding="changePlayer2">
-        <constraints>
-          <grid row="3" column="10" row-span="1" col-span="2" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-        </constraints>
-        <properties>
-          <text value="Player 2 Reveal"/>
-        </properties>
-      </component>
-      <component id="9695e" class="javax.swing.JButton" binding="changePlayer1">
-        <constraints>
-          <grid row="2" column="10" row-span="1" col-span="2" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-        </constraints>
-        <properties>
-          <text value="Player 1 Reveal"/>
-        </properties>
-      </component>
       <component id="7394d" class="javax.swing.JButton" binding="deck">
         <constraints>
           <grid row="2" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
@@ -120,44 +56,12 @@
           <text value=""/>
         </properties>
       </component>
-      <component id="7c590" class="javax.swing.JLabel" binding="turn">
-        <constraints>
-          <grid row="2" column="7" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
-        </constraints>
-        <properties>
-          <text value="Player 1's Turn"/>
-        </properties>
-      </component>
       <component id="299db" class="javax.swing.JLabel" binding="discard">
         <constraints>
           <grid row="2" column="4" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
         </constraints>
         <properties>
           <text value=""/>
-        </properties>
-      </component>
-      <component id="ed338" class="javax.swing.JButton" binding="top">
-        <constraints>
-          <grid row="1" column="9" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-        </constraints>
-        <properties>
-          <text value="Add to top"/>
-        </properties>
-      </component>
-      <component id="af28a" class="javax.swing.JButton" binding="mid">
-        <constraints>
-          <grid row="2" column="9" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-        </constraints>
-        <properties>
-          <text value="Add to middle"/>
-        </properties>
-      </component>
-      <component id="6f4d4" class="javax.swing.JButton" binding="bottom">
-        <constraints>
-          <grid row="3" column="9" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-        </constraints>
-        <properties>
-          <text value="Add to bottom"/>
         </properties>
       </component>
       <component id="804f3" class="javax.swing.JLabel" binding="label">
@@ -173,7 +77,103 @@
           <grid row="0" column="0" row-span="1" col-span="14" vsize-policy="0" hsize-policy="0" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
         </constraints>
         <properties>
-          <text value="Exploding Kittens ฅ^•ﻌ•^ฅ"/>
+          <text value="Exploding Kittens ^-^"/>
+        </properties>
+      </component>
+      <component id="41518" class="javax.swing.JButton" binding="button6" default-binding="true">
+        <constraints>
+          <grid row="4" column="5" row-span="4" col-span="2" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <text value=""/>
+        </properties>
+      </component>
+      <component id="67c24" class="javax.swing.JButton" binding="button7" default-binding="true">
+        <constraints>
+          <grid row="8" column="5" row-span="2" col-span="2" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <text value=""/>
+        </properties>
+      </component>
+      <component id="7c590" class="javax.swing.JLabel" binding="turn">
+        <constraints>
+          <grid row="2" column="5" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <text value="Player 1's Turn"/>
+        </properties>
+      </component>
+      <component id="ed338" class="javax.swing.JButton" binding="top">
+        <constraints>
+          <grid row="1" column="7" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <text value="Add to top"/>
+        </properties>
+      </component>
+      <component id="af28a" class="javax.swing.JButton" binding="mid">
+        <constraints>
+          <grid row="2" column="7" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <text value="Add to middle"/>
+        </properties>
+      </component>
+      <component id="6f4d4" class="javax.swing.JButton" binding="bottom">
+        <constraints>
+          <grid row="3" column="7" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <text value="Add to bottom"/>
+        </properties>
+      </component>
+      <component id="f4f77" class="javax.swing.JButton" binding="button8" default-binding="true">
+        <constraints>
+          <grid row="4" column="7" row-span="6" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <text value=""/>
+        </properties>
+      </component>
+      <component id="f8215" class="javax.swing.JLabel" binding="instructions">
+        <constraints>
+          <grid row="1" column="8" row-span="1" col-span="2" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <text value="INSTRUCTIONS"/>
+        </properties>
+      </component>
+      <component id="9695e" class="javax.swing.JButton" binding="changePlayer1">
+        <constraints>
+          <grid row="2" column="8" row-span="1" col-span="2" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <text value="Player 1 Reveal"/>
+        </properties>
+      </component>
+      <component id="2cc63" class="javax.swing.JButton" binding="changePlayer2">
+        <constraints>
+          <grid row="3" column="8" row-span="1" col-span="2" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <text value="Player 2 Reveal"/>
+        </properties>
+      </component>
+      <component id="381d5" class="javax.swing.JButton" binding="button9" default-binding="true">
+        <constraints>
+          <grid row="4" column="8" row-span="5" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <text value=""/>
+        </properties>
+      </component>
+      <component id="d34e" class="javax.swing.JButton" binding="button10" default-binding="true">
+        <constraints>
+          <grid row="9" column="8" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <text value=""/>
         </properties>
       </component>
     </children>

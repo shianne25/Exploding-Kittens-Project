@@ -57,8 +57,11 @@ public class Main extends JFrame{
         setVisible(true);
         setContentPane(mainPanel);
 
+
         label.setText("<html> 1. Reveal your hand <br/> 2. Click as many cards to play <br/> as you wish <br/> 3. Draw from pile to <br/> end your turn </html>");
         label.setForeground(Color.WHITE);
+        label.setFont(new Font("Serif", Font.PLAIN, 15));
+        instructions.setFont(new Font("Serif", Font.PLAIN, 18));
         instructions.setText("Click to reveal player 1's hand!");
         instructions.setForeground(Color.WHITE);
         setImage(deck, "empty.jpg");
@@ -140,21 +143,22 @@ public class Main extends JFrame{
                                     updateCardImage(oneButtons, h1);
                                     updateDiscard(c);
                                     doFavour(h1, h2);
-                                    for(JButton j : oneButtons){ //player one cannot play another card after favour
-                                        j.setEnabled(false);
-                                    }
-                                    for(JButton j : twoButtons){
-                                        j.setEnabled(true);
-                                    }
-                                    Timer timer = new Timer(3000, new ActionListener() { //wait to see the new card
-                                        public void actionPerformed(ActionEvent e) {
-                                            turnCard(oneButtons, twoButtons);
-                                            playerNum = 2;
-                                            updateTurn();
+                                    if(!haveEmpty(h1)){ //if the player's hand is full
+                                        for(JButton j : oneButtons){  //then their turn is over
+                                            j.setEnabled(false);
                                         }
-                                    });
-                                    timer.setRepeats(false);
-                                    timer.start();
+                                        Timer timer = new Timer(3000, new ActionListener() { //wait to see the new card
+                                            public void actionPerformed(ActionEvent e) {
+                                                turnCard(oneButtons, twoButtons);
+                                                playerNum = 2;
+                                                updateTurn();
+                                                deck.setEnabled(false); //and they cannot draw another card from the pile
+                                                instructions.setText("Click to reveal player 2's hand!");
+                                            }
+                                        });
+                                        timer.setRepeats(false);
+                                        timer.start();
+                                    }
                                     break;
                                 case "attack":
                                     if(haveEmpty(h2)){
@@ -163,14 +167,12 @@ public class Main extends JFrame{
                                         for(JButton j : oneButtons){
                                             j.setEnabled(false);
                                         }
-                                        for(JButton j : twoButtons){
-                                            j.setEnabled(false);
-                                        }
-                                        Timer timer2 = new Timer(500, new ActionListener() {
+                                        instructions.setText("<html>Player 2 must draw from the pile <br/> and their turn is skipped </html>");
+                                        Timer timer2 = new Timer(2000, new ActionListener() {
                                             public void actionPerformed(ActionEvent e) {
-                                                instructions.setText("<html>Player 2 must draw from the pile <br/> and their turn is skipped </html>");
                                                 turnCard(oneButtons, twoButtons);
                                                 playerNum = 2;
+                                                instructions.setText("<html> Click to reveal <br/> player 2's hand! </html>");
                                                 updateTurn();
                                             }
                                         });
@@ -192,6 +194,13 @@ public class Main extends JFrame{
                                             discard.setIcon(icon);
                                         }
                                         deck.setEnabled(false); //card is not actually played, must disable deck
+                                        Timer timer = new Timer(3000, new ActionListener() {
+                                            public void actionPerformed(ActionEvent e) {
+                                                instructions.setText("<html>Choose another card!</html>");
+                                            }
+                                        });
+                                        timer.setRepeats(false);
+                                        timer.start();
                                     }
                                     break;
                                 default:
@@ -231,21 +240,23 @@ public class Main extends JFrame{
                                     updateCardImage(twoButtons, h2);
                                     updateDiscard(c);
                                     doFavour(h2, h1);
-                                    for(JButton j : twoButtons){
-                                        j.setEnabled(false);
-                                    }
-                                    for(JButton j : oneButtons){
-                                        j.setEnabled(true);
-                                    }
-                                    Timer timer = new Timer(3000, new ActionListener() {
-                                        public void actionPerformed(ActionEvent e) {
-                                            turnCard(oneButtons, twoButtons);
-                                            playerNum = 1;
-                                            updateTurn();
+                                    if (!haveEmpty(h2)){
+                                        for(JButton j : twoButtons){
+                                            j.setEnabled(false);
                                         }
-                                    });
-                                    timer.setRepeats(false);
-                                    timer.start();
+                                        Timer timer = new Timer(3000, new ActionListener() {
+                                            public void actionPerformed(ActionEvent e) {
+                                                turnCard(oneButtons, twoButtons);
+                                                playerNum = 1;
+                                                updateTurn();
+                                                deck.setEnabled(false);
+                                                instructions.setText("Click to reveal player 1's hand!");
+                                            }
+                                        });
+                                        timer.setRepeats(false);
+                                        timer.start();
+                                    }
+
                                     break;
                                 case "attack":
                                     if(haveEmpty(h1)){
@@ -254,15 +265,13 @@ public class Main extends JFrame{
                                         for(JButton j : oneButtons){
                                             j.setEnabled(false);
                                         }
-                                        for(JButton j : twoButtons){
-                                            j.setEnabled(false);
-                                        }
-                                        Timer timer2 = new Timer(500, new ActionListener() {
+                                        instructions.setText("<html>Player 1 must draw from the pile <br/> and their turn is skipped </html>");
+                                        Timer timer2 = new Timer(2000, new ActionListener() {
                                             public void actionPerformed(ActionEvent e) {
-                                                instructions.setText("<html>Player 1 must draw from the pile <br/> and their turn is skipped </html>");
                                                 turnCard(oneButtons, twoButtons);
                                                 playerNum = 1;
                                                 updateTurn();
+                                                instructions.setText("<html>Click to reveal <br/> player 1's hand! </html>");
                                             }
                                         });
                                         timer2.setRepeats(false);
@@ -283,6 +292,13 @@ public class Main extends JFrame{
                                             discard.setIcon(icon);
                                         }
                                         deck.setEnabled(false);
+                                        Timer timer = new Timer(3000, new ActionListener() {
+                                            public void actionPerformed(ActionEvent e) {
+                                                instructions.setText("<html>Choose another card!</html>");
+                                            }
+                                        });
+                                        timer.setRepeats(false);
+                                        timer.start();
                                     }
                                     break;
                                 default:
@@ -318,6 +334,7 @@ public class Main extends JFrame{
                             for (JButton j : reinsert) {
                                 j.setVisible(true);
                             }
+                            instructions.setText("<html> Choose where to <br>reinsert the card! </html>");
                             replaceKitten = c;
                             Timer timer = new Timer(8000, new ActionListener() { //8 seconds to choose where to put the kitten
                                 public void actionPerformed(ActionEvent e) {
@@ -325,9 +342,6 @@ public class Main extends JFrame{
                                     turnCard(oneButtons, twoButtons);
                                     for (JButton j : oneButtons) {
                                         j.setEnabled(false);
-                                    }
-                                    for (JButton b : twoButtons) {
-                                        b.setEnabled(true);
                                     }
                                     playerNum = 2;
                                     instructions.setText("Click to reveal player 2's hand!");
@@ -350,9 +364,6 @@ public class Main extends JFrame{
                             }
                         for (JButton j : oneButtons) {
                             j.setEnabled(false);
-                        }
-                        for (JButton b : twoButtons) {
-                            b.setEnabled(true);
                         }
                         Timer timer = new Timer(4000, new ActionListener() {
                             public void actionPerformed(ActionEvent e) {
@@ -378,6 +389,7 @@ public class Main extends JFrame{
                                 for (JButton j : reinsert) {
                                     j.setVisible(true);
                                 }
+                                instructions.setText("<html> Choose where to <br>reinsert the card! </html>");
                                 replaceKitten = c;
                                 Timer timer = new Timer(8000, new ActionListener() { //8 seconds to choose where to put the kitten
                                     public void actionPerformed(ActionEvent e) {
@@ -385,9 +397,6 @@ public class Main extends JFrame{
                                         turnCard(oneButtons, twoButtons);
                                         for (JButton j : twoButtons) {
                                             j.setEnabled(false);
-                                        }
-                                        for (JButton b : oneButtons) {
-                                            b.setEnabled(true);
                                         }
                                         playerNum = 1;
                                         instructions.setText("Click to reveal player 1's hand!");
@@ -410,9 +419,6 @@ public class Main extends JFrame{
                             for (JButton j : twoButtons) {
                                 j.setEnabled(false);
                             }
-                            for (JButton b : oneButtons) {
-                                b.setEnabled(true);
-                            }
                             Timer timer = new Timer(4000, new ActionListener() {
                                 public void actionPerformed(ActionEvent e) {
                                     turnCard(oneButtons, twoButtons);
@@ -432,6 +438,9 @@ public class Main extends JFrame{
         changePlayer1.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent actionEvent) {
                 if(playerNum == 1){
+                    for(JButton j : oneButtons){
+                        j.setEnabled(true);
+                    }
                     updateCardImage(oneButtons, h1);
                     instructions.setText("Click a card to play!");
                 }
@@ -441,6 +450,9 @@ public class Main extends JFrame{
         changePlayer2.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent actionEvent) {
                 if (playerNum == 2){
+                    for(JButton j : twoButtons){
+                        j.setEnabled(true);
+                    }
                     updateCardImage(twoButtons, h2);
                     instructions.setText("Click a card to play!");
                 }
@@ -481,8 +493,11 @@ public class Main extends JFrame{
         });
     }
 
-
-    public static void readCards(drawPile deck){ //read in the list of card types and their image files
+    /**
+     * reads in the list of card types and their image files -> makes card object of each line, associate card type and image file
+     * @param deck
+     */
+    public static void readCards(drawPile deck){
         File textFile = new File ("src/cardlist.txt");
         FileReader in;
         BufferedReader readFile;
@@ -504,6 +519,11 @@ public class Main extends JFrame{
         }
     }
 
+    /**
+     * checks whether or not the hand has a defuse
+     * @param playerHand h
+     * @return true or false depending on whether the hand has a defuse or not
+     */
     public static boolean haveDefuse(playerHand h) {
         for (card i : h.getHand()) { //go through the hand
             if (i.getType().equals("defuse")) {
@@ -513,7 +533,12 @@ public class Main extends JFrame{
         return false; //if it doesn't find a defuse, it will return false
     }
 
-    public static boolean haveEmpty(playerHand h){ //same as haveDefuse, but it checks for an empty spot instead
+    /**
+     * checks for an empty slot/empty card type in the hand
+     * @param playerHand h
+     * @return true or false
+     */
+    public static boolean haveEmpty(playerHand h){
         for (card i: h.getHand()){
             if(i.getType().equals("empty")){
                 return true;
@@ -522,7 +547,12 @@ public class Main extends JFrame{
         return false;
     }
 
-    public static void initialDeal(drawPile d, playerHand h) { //initial deal method
+    /**
+     * deals the inital 5 cards to the hand in the parameters. the defuse is included automatically and the other 4 are randomly selected from the drawpile
+     * @param drawPIle d
+     * @param playerHand h
+     */
+    public static void initialDeal(drawPile d, playerHand h) {
         ArrayList<card> list = d.getDrawPile(); //make a separate list of the drawpile
         for (int i = list.size() - 1; i >= 0; i--) { //go from the back of the list to avoid concurrent error
             card c = list.get(i); //card is the card at that index
@@ -543,14 +573,40 @@ public class Main extends JFrame{
         }
     }
 
+    /**
+     * see the top 3 card in the drawpile, sets the instruction text on screen to the top 3
+     * @param drawPile d
+     */
     public void seeTheFuture(drawPile d){ //see the future
         card [] topThree = d.getTopThree(); //receive the top three cards on the drawpile
-        card top = topThree[0];
-        card second = topThree[1];
-        card third = topThree[2];
-        instructions.setText("Top three is \n"+ top.getType() + "\n " + second.getType() + "\n " + third.getType());
+        String first = topThree[0].getType();
+        String second = topThree[1].getType();
+        String third = topThree[2].getType();
+        System.out.println(d.getDrawPile());
+        if(first.equals("kitten")){ //change the kitten to exploding kitten to be more specific
+            first = "EXPLODING KITTEN";
+        }
+        if (second.equals("kitten")){
+            second = "EXPLODING KITTEN";
+        }
+        if (third.equals("kitten")){
+            third = "EXPLODING KITTEN";
+        }
+        instructions.setText("<html>Top three is: <br> 1. "+ first + "<br> 2. " + second + " <br> 3. " + third + "</html>");
+        Timer timer = new Timer(4000, new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                instructions.setText("<html>Draw a card or<br/>play another card </html>");
+            }
+        });
+        timer.setRepeats(false);
+        timer.start();
     }
 
+    /**
+     * player that plays the card takes a random card from the other hand
+     * @param playerHand take
+     * @param playerHand gives
+     */
     public void doFavour(playerHand take, playerHand gives){ //take plays the favour card, gives is the other player
         ArrayList<card> give = new ArrayList<>(gives.getHand());
         give.removeIf(n -> (n.getType().equals("empty"))); //make sure to choose out of the ones that aren't empty
@@ -566,11 +622,20 @@ public class Main extends JFrame{
         instructions.setText("LOOK AT YOUR NEW CARD");
     }
 
-    public static void removeHand(card c, playerHand h){ //remove the card from the hand
+    /**
+     * remove the specified card from the hand
+     * @param card c
+     * @param playerHand h
+     */
+    public static void removeHand(card c, playerHand h){
         card empty = new card(); //make a new object of card that is empty
         h.replaceCard(c, empty); //replace the card in the hand with the empty card
     }
 
+    /**
+     * remove the defuse from the specified hand
+     * @param playerHand h
+     */
     public void removeDefuse(playerHand h){ //remove the defuse from the hand
         for (card i: h.getHand()){ //check through the hand
             if (i.getType().equals("defuse")){ //find first instance of a defuse
@@ -581,7 +646,12 @@ public class Main extends JFrame{
         }
     }
 
-    public static void setImage(JButton btn, String file){ //change card button image
+    /**
+     * change card button image
+     * @param btn
+     * @param file
+     */
+    public static void setImage(JButton btn, String file){
         ImageIcon original = new ImageIcon("src/images/"+ file);
         Image img = original.getImage().getScaledInstance(130, 150, Image.SCALE_DEFAULT);
         ImageIcon icon = new ImageIcon(img);
@@ -622,16 +692,20 @@ public class Main extends JFrame{
     }
 
     public void lose(int x){ //make the game end because a player lost
-        turn.setText("player " + x + " loses");
+        turn.setText("Player " + x + " LOSES!");
         Timer timer = new Timer(4000, new ActionListener() { //make the program wait for the players to see the loss
             public void actionPerformed(ActionEvent e) {
-                endScreen end = new endScreen(); //open the end screen
+                endScreen end = new endScreen(x); //open the end screen
                 end.setVisible(true);
                 close();
             }
         });
         timer.setRepeats(false);
         timer.start();
+    }
+
+    public int getPlayerNum(){
+        return playerNum;
     }
 
     public void updateTurn(){

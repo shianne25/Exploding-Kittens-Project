@@ -8,7 +8,6 @@ public class startScreen extends JFrame{
 
     private JButton startGameButton;
     private JPanel panel1;
-    private JLabel label;
 
     public void close(){
         WindowEvent closeWindow = new WindowEvent(this,WindowEvent.WINDOW_CLOSING);
@@ -26,18 +25,18 @@ public class startScreen extends JFrame{
 
         setTitle("Start Screen Screen");
         setLocationRelativeTo(null);
-        setSize(1000, 800);
+        setSize(800, 800);
         setVisible(true);
         setContentPane(panel1);
         setLocationRelativeTo(null);
 
         setDefaultCloseOperation(startScreen.DISPOSE_ON_CLOSE);
 
-//        SoundPlayer.loopSound("src/nyan.wav");
+        SoundPlayer.loopSound("src/music.wav");
 
-        startGameButton.setSize(400, 400);
-        ImageIcon original = new ImageIcon("src/images/empty.jpg");
-        Image img = original.getImage().getScaledInstance(400, 400, Image.SCALE_DEFAULT);
+        startGameButton.setSize(800, 800);
+        ImageIcon original = new ImageIcon("src/images/begin.jpg");
+        Image img = original.getImage().getScaledInstance(700, 700, Image.SCALE_DEFAULT);
         ImageIcon icon = new ImageIcon(img);
         startGameButton.setIcon(icon);
         startGameButton.addActionListener(new ActionListener() {
