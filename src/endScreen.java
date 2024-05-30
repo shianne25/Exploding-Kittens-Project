@@ -4,19 +4,29 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowEvent;
 
+/**
+ * a class that ends the game and gives option to replay
+ * @see Main
+ */
 public class endScreen extends JFrame{
 
     private JButton restartGameButton;
     private JPanel panel1;
-    private JLabel label;
+    private JButton exit;
     private static int playerNum;
 
+    /**
+     * close the form
+     */
     public void close(){
         WindowEvent closeWindow = new WindowEvent(this,WindowEvent.WINDOW_CLOSING);
         Toolkit.getDefaultToolkit().getSystemEventQueue().postEvent(closeWindow);
     }
 
-    public endScreen(int num) {
+    /**
+     * set up GUI, change button image according to who lost, when button clicked, run Main
+     */
+    public endScreen(int num) { //num is the player who lost
 
         try {
             UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");  // Windows Look and feel
@@ -26,26 +36,35 @@ public class endScreen extends JFrame{
 
         setTitle("End Screen");
         setLocationRelativeTo(null);
-        setSize(800, 800);
+        setSize(600, 800);
         setVisible(true);
         setContentPane(panel1);
         setLocationRelativeTo(null);
-
         setDefaultCloseOperation(startScreen.DISPOSE_ON_CLOSE);
+        exit.setSize(600,100);
+
+        restartGameButton.setBorder(null);
+        restartGameButton.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        exit.setBorder(null);
+        exit.setMargin(new java.awt.Insets(0, 0, 0, 0));
 
         playerNum = num;
 
         if(playerNum == 1){ //game ended on 1's turn, so 2 wins
-            restartGameButton.setSize(800,800);
+            restartGameButton.setSize(600,450);
+            exit.setBackground(Color.decode("#CD9F71"));
+            restartGameButton.setBackground(Color.decode("#CD9F71"));
             ImageIcon original = new ImageIcon("src/images/win2.jpg");
-            Image img = original.getImage().getScaledInstance(700, 700, Image.SCALE_DEFAULT);
+            Image img = original.getImage().getScaledInstance(600, 450, Image.SCALE_DEFAULT);
             ImageIcon icon = new ImageIcon(img);
             restartGameButton.setIcon(icon);
         }
         else if(playerNum == 2){ //game ended on player 2's turn, so 1 wins
-            restartGameButton.setSize(800,800);
+            restartGameButton.setSize(600,450);
+            exit.setBackground(Color.decode("#ACA39B"));
+            restartGameButton.setBackground(Color.decode("#ACA39B"));
             ImageIcon original = new ImageIcon("src/images/win1.jpg");
-            Image img = original.getImage().getScaledInstance(700, 700, Image.SCALE_DEFAULT);
+            Image img = original.getImage().getScaledInstance(600, 450, Image.SCALE_DEFAULT);
             ImageIcon icon = new ImageIcon(img);
             restartGameButton.setIcon(icon);
         }
@@ -57,9 +76,17 @@ public class endScreen extends JFrame{
                 m.setVisible(true);
             }
         });
+        exit.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent actionEvent) {
+                close();
+            }
+        });
     }
 
-
+    /**
+     * run the program
+     * @param args
+     */
     public static void main(String[] args) {
         SwingUtilities.invokeLater(new Runnable() {
             public void run() {

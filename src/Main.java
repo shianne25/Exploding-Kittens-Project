@@ -10,9 +10,21 @@ import java.io.FileReader;
 import java.io.IOException;
 import javax.swing.Timer;
 
+/**
+ * main class to run the entire game
+ * @see endScreen
+ * @see SoundPlayer
+ * @see card
+ * @see playerHand
+ * @see drawPile
+ */
 public class Main extends JFrame{
-    Stack <card> discardPile = new Stack<>();
-    card replaceKitten;
+    Stack <card> discardPile = new Stack<>(); //discard pile stack
+    card replaceKitten; //the exploding kitten card that is reinserted into the deck
+    private int playerNum = 1; //player number keeps track of who's turn it is
+    boolean reinserted = false;
+    boolean deckClicked = false; //boolean for instructions text timing for see the future
+    boolean attackPlayed = false; //boolean for revealing hand, will change if attack is played
 
     private JLabel title;
     private JButton deck;
@@ -41,8 +53,6 @@ public class Main extends JFrame{
     private JButton [] twoButtons = {button6, button7, button8, button9, button10};
     private JButton [] reinsert = {top, mid, bottom};
 
-    private int playerNum = 1;
-
     public Main() {
         try {
             UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");  // Windows Look and feel
@@ -56,7 +66,6 @@ public class Main extends JFrame{
         setSize(1100, 600);
         setVisible(true);
         setContentPane(mainPanel);
-
 
         label.setText("<html> 1. Reveal your hand <br/> 2. Click as many cards to play <br/> as you wish <br/> 3. Draw from pile to <br/> end your turn </html>");
         label.setForeground(Color.WHITE);
@@ -102,56 +111,69 @@ public class Main extends JFrame{
         }
         deck.setEnabled(false); //player must play card before drawing card, so deck is disabled
 
-        //CLICK CARD IN HAND ACTION LISTENER
+        //listens for when a card in either the hand is clicked
         ActionListener listener = new ActionListener(){
             public void actionPerformed (ActionEvent e){
-                instructions.setText("<html>Click on deck when you <br/> wish to draw a new card! </html>");
                 SoundPlayer.playSound("src/meow.wav"); //cats meow when you click the card
-                deck.setEnabled(true); //card played, so deck can be enabled
                 JButton btn = (JButton) e.getSource();
-                int index = 0; //index of the card in the hand
+                int index = 0; //index of the card in the hand, first default it to 0
                 ArrayList<JButton> temp = new ArrayList<JButton>(); //make a separate arrayList to check if the first hand contains btn
                 for(JButton b:oneButtons){
                     temp.add(b);
                 }
-                if(temp.contains(btn)){ //if contains btn clicked, then use hand 1
-                    for (int i = 0; i<5; i++){ //find index of button in hand
+                if(temp.contains(btn)){ //if temp contains the btn clicked, then the button clicked is in player 1's hand
+                    for (int i = 0; i<5; i++){ //find index of button in hand 1, oneButtons is correlated to the hand arrayList
                         if(oneButtons[i]==btn){
                             index = i;
                         }
                     }
                     card c = h1.getHand().get(index); //associate button with card in hand 1 at the same index
-                    String type = c.getType();
+                    String type = c.getType(); //get the type of card
+                    if(handStuck(h1,h2)){ //if the hand is stuck, clicking a defuse will let the player draw
+                        instructions.setText("Click a defuse to enable deck");
+                        if(type.equals("defuse")){ //only if the defuse is clicked it can enable the deck
+                            deck.setEnabled(true);
+                        }
+                    }
+                    else if(!handStuck(h1,h2)){ //the player can play a card, so they must play card that is not a defuse to enable the deck
+                        if(!type.equals("defuse")){ //if the type is not a defuse, the deck will be enabled
+                            instructions.setText("<html>Click on deck when you <br/> wish to draw a new card! </html>");
+                            deck.setEnabled(true);
+                        }
+                        else{
+                            instructions.setText("<html>NO DEFUSE<br/> Choose another card!</html>");
+                        }
+                    }
                     if(!type.equals("defuse") && !type.equals("empty")){ //not allowed to play defuses or empty cards
                         removeHand(c, h1); //remove card from hand
                         if(checkEmpty(h1)){
                             lose(1); //if the whole hand is empty -> lose
                         }
-                        else{
-                            switch (type){
-                                case "future":
+                        else{ //else the game goes on
+                            switch (type){ //create different actions for each type played
+                                case "future": //if a see the future card is played
                                     updateCardImage(oneButtons, h1); //update the images of cards in hand
                                     updateDiscard(c); //adds card clicked to discard and updates the image of the discard pile
-                                    seeTheFuture(d); //shows to top 3 cards
+                                    seeTheFuture(d); //shows to top 3 cards to the instructions
                                     break;
-                                case "shuffle":
+                                case "shuffle": //if the shuffle card is played
                                     updateCardImage(oneButtons, h1);
                                     updateDiscard(c);
                                     d.shuffleDeck(); //shuffle the deck
                                     break;
-                                case "favour":
+                                case "favour": //if a favour is played
                                     updateCardImage(oneButtons, h1);
                                     updateDiscard(c);
-                                    doFavour(h1, h2);
-                                    if(!haveEmpty(h1)){ //if the player's hand is full
+                                    doFavour(h1, h2); //player 1 takes a card from player 2
+                                    if(!haveEmpty(h1)){ //if the player's hand is full, then they cannot draw another card, otherwise the game keeps going and the player can draw a card or play another card
                                         for(JButton j : oneButtons){  //then their turn is over
                                             j.setEnabled(false);
                                         }
                                         Timer timer = new Timer(3000, new ActionListener() { //wait to see the new card
                                             public void actionPerformed(ActionEvent e) {
-                                                turnCard(oneButtons, twoButtons);
-                                                playerNum = 2;
-                                                updateTurn();
+                                                turnCard(oneButtons, twoButtons); //turn cards over to backside
+                                                playerNum = 2; //change players
+                                                updateTurn(); //update player number on screen
                                                 deck.setEnabled(false); //and they cannot draw another card from the pile
                                                 instructions.setText("Click to reveal player 2's hand!");
                                             }
@@ -160,58 +182,51 @@ public class Main extends JFrame{
                                         timer.start();
                                     }
                                     break;
-                                case "attack":
-                                    if(haveEmpty(h2)){
+                                case "attack": //if an attack is played
+                                    if(haveEmpty(h2)){ //if hand 2 has space to draw another card
                                         updateCardImage(oneButtons, h1);
                                         updateDiscard(c);
-                                        for(JButton j : oneButtons){
+                                        for(JButton j : oneButtons){ //turn off player 1's buttons immediately
                                             j.setEnabled(false);
                                         }
                                         instructions.setText("<html>Player 2 must draw from the pile <br/> and their turn is skipped </html>");
                                         Timer timer2 = new Timer(2000, new ActionListener() {
                                             public void actionPerformed(ActionEvent e) {
                                                 turnCard(oneButtons, twoButtons);
-                                                playerNum = 2;
-                                                instructions.setText("<html> Click to reveal <br/> player 2's hand! </html>");
+                                                playerNum = 2; //change players
                                                 updateTurn();
+                                                attackPlayed = true; //this allows the reveal hand to display a different instruction of drawing a card than usual
                                             }
                                         });
                                         timer2.setRepeats(false);
                                         timer2.start();
                                     }
-                                    else{
+                                    else{ //else the other player has a full hand and cannot draw a card
                                         instructions.setText("<html>Other player's hand is full!<br/> Cannot attack! </html>");
                                         for(card x : h1.getHand()){
-                                            if(x.getType().equals("empty")){ //put the attack back into the hand
+                                            if(x.getType().equals("empty")){ //put the attack back into the hand where the first empty slot is
                                                 h1.replaceCard(x,c);
                                                 break;
                                             }
                                         }
-                                        if(discardPile.size()>0){
+                                        if(discardPile.size()>0){ //if the discard pile previously had a cards in it, it displays the card on the top of that stack
                                             ImageIcon original = new ImageIcon("src/images/" + discardPile.peek().getFile());
                                             Image img = original.getImage().getScaledInstance(130, 150, Image.SCALE_DEFAULT);
                                             ImageIcon icon = new ImageIcon(img);
                                             discard.setIcon(icon);
                                         }
                                         deck.setEnabled(false); //card is not actually played, must disable deck
-                                        Timer timer = new Timer(3000, new ActionListener() {
-                                            public void actionPerformed(ActionEvent e) {
-                                                instructions.setText("<html>Choose another card!</html>");
-                                            }
-                                        });
-                                        timer.setRepeats(false);
-                                        timer.start();
                                     }
                                     break;
                                 default:
                                     System.out.println("Something probably broke");
                                     break;
                             }
-                            updateCardImage(oneButtons, h1);
+                            updateCardImage(oneButtons, h1); //update the images of the cards in the hand
                         }
                     }
                 }
-                else{ //else it's hand2 so it uses hand2
+                else{ //else it's hand2 so the second player is playing a card, and the logic is all the same for the second hand
                     for(int i = 0; i<5; i++){ //find index of button in 2nd button set
                         if(twoButtons[i]==btn){
                             index = i;
@@ -219,6 +234,21 @@ public class Main extends JFrame{
                     }
                     card c = h2.getHand().get(index); //associate button with the card in hand 2
                     String type = c.getType();
+                    if(handStuck(h2,h1)){ //the hand is stuck so any card clicked will let the player draw
+                        instructions.setText("Click a card to enable deck");
+                        if(type.equals("defuse")){
+                            deck.setEnabled(true);
+                        }
+                    }
+                    else if(!handStuck(h2,h1)){ //the player can play a card, so they must play card that is not a defuse to enable the deck
+                        if(!type.equals("defuse")){
+                            instructions.setText("<html>Click on deck when you <br/> wish to draw a new card! </html>");
+                            deck.setEnabled(true);
+                        }
+                        else{
+                            instructions.setText("<html>NO DEFUSE<br/> Choose another card!</html>");
+                        }
+                    }
                     if(!type.equals("defuse") && !type.equals("empty")){ //not allowed to play defuses
                         removeHand(c, h2);
                         if(checkEmpty(h2)){
@@ -262,7 +292,7 @@ public class Main extends JFrame{
                                     if(haveEmpty(h1)){
                                         updateCardImage(twoButtons, h2);
                                         updateDiscard(c);
-                                        for(JButton j : oneButtons){
+                                        for(JButton j : twoButtons){
                                             j.setEnabled(false);
                                         }
                                         instructions.setText("<html>Player 1 must draw from the pile <br/> and their turn is skipped </html>");
@@ -271,7 +301,7 @@ public class Main extends JFrame{
                                                 turnCard(oneButtons, twoButtons);
                                                 playerNum = 1;
                                                 updateTurn();
-                                                instructions.setText("<html>Click to reveal <br/> player 1's hand! </html>");
+                                                attackPlayed = true;
                                             }
                                         });
                                         timer2.setRepeats(false);
@@ -280,25 +310,18 @@ public class Main extends JFrame{
                                     else{
                                         instructions.setText("<html>Other player's hand is full!<br/> Cannot attack! </html>");
                                         for(card x : h2.getHand()){
-                                            if(x.getType().equals("empty")){ //put the attack back into the hand
+                                            if(x.getType().equals("empty")){
                                                 h2.replaceCard(x,c);
                                                 break;
                                             }
                                         }
-                                        if(discardPile.size()>0){
+                                        if(discardPile.size()>0){ //if the discard pile has more cards in it, then it displays the last played card
                                             ImageIcon original = new ImageIcon("src/images/" + discardPile.peek().getFile());
                                             Image img = original.getImage().getScaledInstance(130, 150, Image.SCALE_DEFAULT);
                                             ImageIcon icon = new ImageIcon(img);
                                             discard.setIcon(icon);
                                         }
                                         deck.setEnabled(false);
-                                        Timer timer = new Timer(3000, new ActionListener() {
-                                            public void actionPerformed(ActionEvent e) {
-                                                instructions.setText("<html>Choose another card!</html>");
-                                            }
-                                        });
-                                        timer.setRepeats(false);
-                                        timer.start();
                                     }
                                     break;
                                 default:
@@ -321,12 +344,27 @@ public class Main extends JFrame{
 
         deck.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent actionEvent) {
+                reinserted = false; //kitten is not reinserted
+                deckClicked = true; //deck is clicked
                 instructions.setText("");
-                if (playerNum == 1) {
-                    card c = d.getTopCard();
+                if (playerNum == 1) { //if it's player 1's turn, then the card drawn will go to player 1's hand
+                    card c = d.getTopCard(); //take the top card on the drawpile
                     if (c.getType().equals("kitten")) {
-                        updateDiscard(c);
+                        for (JButton j : oneButtons) {
+                            j.setEnabled(false);
+                        }
+                        ImageIcon original = new ImageIcon("src/images/boom.png"); //update the stack image
+                        Image img = original.getImage().getScaledInstance(130, 150, Image.SCALE_DEFAULT);
+                        ImageIcon icon = new ImageIcon(img);
+                        discard.setIcon(icon);
                         SoundPlayer.playSound("src/explosion.wav");
+                        Timer timer1 = new Timer(300, new ActionListener() {
+                            public void actionPerformed(ActionEvent e) {
+                                updateDiscard(c);
+                            }
+                        });
+                        timer1.setRepeats(false);
+                        timer1.start();
                         if (!haveDefuse(h1)) {
                             lose(1);
                         }
@@ -338,14 +376,22 @@ public class Main extends JFrame{
                             replaceKitten = c;
                             Timer timer = new Timer(8000, new ActionListener() { //8 seconds to choose where to put the kitten
                                 public void actionPerformed(ActionEvent e) {
-                                    removeDefuse(h1);
-                                    turnCard(oneButtons, twoButtons);
-                                    for (JButton j : oneButtons) {
-                                        j.setEnabled(false);
+                                    if (!reinserted){
+                                        instructions.setText("<html> Ok I will put <br/> it back on top! </html>");
+                                        reinsertKitten();
+                                        removeDefuse(h1);
+                                        turnCard(oneButtons, twoButtons);
+                                        playerNum = 2;
+                                        updateTurn();
                                     }
-                                    playerNum = 2;
-                                    instructions.setText("Click to reveal player 2's hand!");
-                                    updateTurn();
+                                    else{
+                                        removeDefuse(h1);
+                                        turnCard(oneButtons, twoButtons);
+                                        playerNum = 2;
+                                        instructions.setText("Click to reveal player 2's hand!");
+                                        updateTurn();
+                                    }
+
                                 }
                             });
                             timer.setRepeats(false);
@@ -358,7 +404,7 @@ public class Main extends JFrame{
                                     h1.replaceCard(x, c); //replace the empty card with the card drawn
                                     updateCardImage(oneButtons, h1);
                                     d.removeCard(c); //remove the card from the drawpile
-                                    instructions.setText("LOOK AT YOUR NEW CARD");
+                                    instructions.setText("<html> LOOK AT YOUR <br/> NEW CARD </html>");
                                     break;
                                 }
                             }
@@ -380,8 +426,21 @@ public class Main extends JFrame{
                 else if (playerNum == 2) {
                         card c = d.getTopCard();
                         if (c.getType().equals("kitten")) {
-                            updateDiscard(c);
+                            for (JButton j : twoButtons) {
+                                j.setEnabled(false);
+                            }
+                            ImageIcon original = new ImageIcon("src/images/boom.png"); //update the stack image
+                            Image img = original.getImage().getScaledInstance(130, 150, Image.SCALE_DEFAULT);
+                            ImageIcon icon = new ImageIcon(img);
+                            discard.setIcon(icon);
                             SoundPlayer.playSound("src/explosion.wav");
+                            Timer timer1 = new Timer(300, new ActionListener() {
+                                public void actionPerformed(ActionEvent e) {
+                                    updateDiscard(c);
+                                }
+                            });
+                            timer1.setRepeats(false);
+                            timer1.start();
                             if (!haveDefuse(h2)) {
                                 lose(2);
                             }
@@ -393,14 +452,21 @@ public class Main extends JFrame{
                                 replaceKitten = c;
                                 Timer timer = new Timer(8000, new ActionListener() { //8 seconds to choose where to put the kitten
                                     public void actionPerformed(ActionEvent e) {
-                                        removeDefuse(h2);
-                                        turnCard(oneButtons, twoButtons);
-                                        for (JButton j : twoButtons) {
-                                            j.setEnabled(false);
+                                        if (!reinserted){
+                                            instructions.setText("<html> Ok I will put <br/> it back on top! </html>");
+                                            reinsertKitten();
+                                            removeDefuse(h2);
+                                            turnCard(oneButtons, twoButtons);
+                                            playerNum = 1;
+                                            updateTurn();
                                         }
-                                        playerNum = 1;
-                                        instructions.setText("Click to reveal player 1's hand!");
-                                        updateTurn();
+                                        else{
+                                            removeDefuse(h2);
+                                            turnCard(oneButtons, twoButtons);
+                                            playerNum = 1;
+                                            instructions.setText("Click to reveal player 1's hand!");
+                                            updateTurn();
+                                        }
                                     }
                                 });
                                 timer.setRepeats(false);
@@ -412,7 +478,7 @@ public class Main extends JFrame{
                                     h2.replaceCard(x, c); //replace the empty card with the card drawn
                                     updateCardImage(twoButtons, h2);
                                     d.removeCard(c); //remove the card from the drawpile
-                                    instructions.setText("LOOK AT YOUR NEW CARD");
+                                    instructions.setText("<html> LOOK AT YOUR <br/> NEW CARD </html>");
                                     break;
                                 }
                             }
@@ -438,11 +504,22 @@ public class Main extends JFrame{
         changePlayer1.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent actionEvent) {
                 if(playerNum == 1){
-                    for(JButton j : oneButtons){
-                        j.setEnabled(true);
+                    if(attackPlayed){
+                        updateCardImage(oneButtons, h1);
+                        instructions.setText("DRAW A CARD!");
+                        attackPlayed = false;
                     }
-                    updateCardImage(oneButtons, h1);
-                    instructions.setText("Click a card to play!");
+                    else if(handStuck(h1,h2)){
+                        updateCardImage(oneButtons, h1);
+                        instructions.setText("<html>Click on your defuse<br/>to enable deck!</html>");
+                    }
+                    else{
+                        for(JButton j : oneButtons){
+                            j.setEnabled(true);
+                        }
+                        updateCardImage(oneButtons, h1);
+                        instructions.setText("Click a card to play!");
+                    }
                 }
 
             }
@@ -450,11 +527,22 @@ public class Main extends JFrame{
         changePlayer2.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent actionEvent) {
                 if (playerNum == 2){
-                    for(JButton j : twoButtons){
-                        j.setEnabled(true);
+                    if(attackPlayed){
+                        updateCardImage(twoButtons, h2);
+                        instructions.setText("DRAW A CARD!");
+                        attackPlayed = false;
                     }
-                    updateCardImage(twoButtons, h2);
-                    instructions.setText("Click a card to play!");
+                    else if(handStuck(h2,h1)){
+                        updateCardImage(twoButtons, h2);
+                        instructions.setText("<html>Click on your defuse<br/>to enable deck!</html>");
+                    }
+                    else{
+                        for(JButton j : twoButtons){
+                            j.setEnabled(true);
+                        }
+                        updateCardImage(twoButtons, h2);
+                        instructions.setText("Click a card to play!");
+                    }
                 }
 
             }
@@ -467,11 +555,8 @@ public class Main extends JFrame{
         });
         mid.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent actionEvent) {
-                System.out.println(playerNum);
-                System.out.println(d.getDrawPile());
                 d.addMid(replaceKitten);
                 d.removeCard(replaceKitten);
-                System.out.println(d.getDrawPile());
                 reinsertKitten();
             }
         });
@@ -582,7 +667,6 @@ public class Main extends JFrame{
         String first = topThree[0].getType();
         String second = topThree[1].getType();
         String third = topThree[2].getType();
-        System.out.println(d.getDrawPile());
         if(first.equals("kitten")){ //change the kitten to exploding kitten to be more specific
             first = "EXPLODING KITTEN";
         }
@@ -593,9 +677,12 @@ public class Main extends JFrame{
             third = "EXPLODING KITTEN";
         }
         instructions.setText("<html>Top three is: <br> 1. "+ first + "<br> 2. " + second + " <br> 3. " + third + "</html>");
-        Timer timer = new Timer(4000, new ActionListener() {
+        Timer timer = new Timer(8000, new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                instructions.setText("<html>Draw a card or<br/>play another card </html>");
+                if(!deckClicked){
+                    instructions.setText("<html>Draw a card or<br/>play another card </html>");
+                }
+                deckClicked = false;
             }
         });
         timer.setRepeats(false);
@@ -619,7 +706,11 @@ public class Main extends JFrame{
             }
         }
         removeHand(give.get(index), gives); //remove the given card from the giving hand
-        instructions.setText("LOOK AT YOUR NEW CARD");
+        if(haveEmpty(take)){ //if the hand is not full, they can draw from deck
+            instructions.setText("<html>Click on deck when you <br/> wish to draw a new card! </html>");
+        }else{ //otherwise, they can't, just look at new card
+            instructions.setText("<html> LOOK AT YOUR <br/> NEW CARD </html>");
+        }
     }
 
     /**
@@ -658,6 +749,11 @@ public class Main extends JFrame{
         btn.setIcon(icon);
     }
 
+    /**
+     * updates the card images in the specified hand, by associating the button in the arraylist to the card image file in the hand
+     * @param btns
+     * @param playerHand h
+     */
     public static void updateCardImage(JButton [] btns, playerHand h){ //updates the images of the cards in hand
         for (int i = 0; i<5; i++){
             card c = h.getHand().get(i); //get the card in the hand
@@ -665,6 +761,11 @@ public class Main extends JFrame{
         }
     }
 
+    /**
+     * goes through the hand to find if it is all empty slots
+     * @param playerHand h
+     * @return true if the hand is empty, false if it is not
+     */
     public static boolean checkEmpty(playerHand h){  //checks if the hand is empty
         for (card c: h.getHand()){
             if (!c.getType().equals("empty")){ //if the card type is not empty
@@ -674,6 +775,10 @@ public class Main extends JFrame{
         return true; //the hand is empty
     }
 
+    /**
+     * updates the discard pile by adding the played card to the discard stack and updates sthe image
+     * @param card c
+     */
     public void updateDiscard(card c){ //add card to discard and change the image
         discardPile.push(c); //add the card to the discard stack
         ImageIcon original = new ImageIcon("src/images/"+ c.getFile()); //update the stack image
@@ -682,6 +787,11 @@ public class Main extends JFrame{
         discard.setIcon(icon);
     }
 
+    /**
+     * turns all of the cards onto the backside by changing the image to an empty cat
+     * @param playerHand hand1
+     * @param playerHand hand2
+     */
     public void turnCard(JButton [] hand1, JButton [] hand2){ //turn all the cards to backside
         for(JButton b: hand1){
             setImage(b, "empty.jpg"); //set cards in hand1 to empty
@@ -691,8 +801,21 @@ public class Main extends JFrame{
         }
     }
 
+    /**
+     * the lose method that is called when the player loses by either dying to an exploding kitten or runs out of cards
+     * @param int x, this is the player that loses
+     */
     public void lose(int x){ //make the game end because a player lost
-        turn.setText("Player " + x + " LOSES!");
+        deck.setEnabled(false); //turn off the deck
+        for (JButton j : oneButtons){ //disable cards in hand 1
+            j.setEnabled(false);
+        }
+        for (JButton j : twoButtons){ //disable cards in hand 2
+            j.setEnabled(false);
+        }
+        changePlayer1.setEnabled(false); //disable the change player buttons
+        changePlayer2.setEnabled(false);
+        turn.setText("Player " + x + " LOSES!"); //display who loses
         Timer timer = new Timer(4000, new ActionListener() { //make the program wait for the players to see the loss
             public void actionPerformed(ActionEvent e) {
                 endScreen end = new endScreen(x); //open the end screen
@@ -704,27 +827,86 @@ public class Main extends JFrame{
         timer.start();
     }
 
-    public int getPlayerNum(){
-        return playerNum;
-    }
-
+    /**
+     * sets the turn label to the player's turn
+     */
     public void updateTurn(){
         turn.setText("Player " + playerNum + "'s turn");
     }
 
+    /**
+     * reinsert the kittene back into the deck
+     */
     public void reinsertKitten(){
-        discardPile.pop();
-        if(discardPile.size()>0){
+        reinserted = true; //when reinsertKitten is called, the kitten is reinserted, so the game does not have to automatically place it back on top
+        discardPile.pop(); //remove the exploding kitten that was pushed onto the discard stack
+        if(discardPile.size()>0){ //if the discard isn't empty, it replaces the image with the last card on the discard stack
             ImageIcon original = new ImageIcon("src/images/"+ discardPile.peek().getFile());
             Image img = original.getImage().getScaledInstance(130, 150, Image.SCALE_DEFAULT);
             ImageIcon icon = new ImageIcon(img);
             discard.setIcon(icon);
         }
-        for (JButton j : reinsert) {
+        else{ //otherwise, just put an empty kitten
+            ImageIcon original = new ImageIcon("src/images/empty.jpg");
+            Image img = original.getImage().getScaledInstance(130, 150, Image.SCALE_DEFAULT);
+            ImageIcon icon = new ImageIcon(img);
+            discard.setIcon(icon);
+        }
+        for (JButton j : reinsert) { //turn off the reinsert buttons
             j.setVisible(false);
         }
     }
 
+    /**
+     * checks if the hand is stuck and can't play any more cards, this will allow the user to click on their defuse to draw another card
+     * @param playerHand h1
+     * @param playerHand h2
+     * @return
+     */
+    public boolean handStuck(playerHand h1, playerHand h2){
+        int fav = 0; //set counts for each card
+        int fut = 0;
+        int att = 0;
+        int shuf = 0;
+        int def = 0;
+        int emp = 0;
+        for (card c : h1.getHand()){ //add the count of each card in the hand
+            String type = c.getType();
+            switch (type){
+                case "favour":
+                    fav +=1;
+                    break;
+                case "future":
+                    fut +=1;
+                    break;
+                case "attack":
+                    att +=1;
+                    break;
+                case "shuffle":
+                    shuf +=1;
+                    break;
+                case "defuse":
+                    def +=1;
+                    break;
+                case "empty":
+                    emp +=1;
+                    break;
+            }
+        }
+        if (def + emp ==5){ //if the only cards left are defuses, then the hand can't play any cards, so it return true
+            return true;
+        }
+        if(def+att+emp == 5 && h2.getHand().size()==5){ //if the only cards left are defuse and attack and the other player can't be attacked, it is stuck, so it returns true
+            return true;
+        }
+        else{
+            return false; //else then the hand is not stuck and can play a card then draw
+        }
+    }
+
+    /**
+     * close the form
+     */
     public void close(){ //close this form
         WindowEvent closeWindow = new WindowEvent(this,WindowEvent.WINDOW_CLOSING);
         Toolkit.getDefaultToolkit().getSystemEventQueue().postEvent(closeWindow);

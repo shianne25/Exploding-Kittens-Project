@@ -4,16 +4,26 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowEvent;
 
+/**
+ * class to start the game off and run the music
+ * @see Main
+ */
 public class startScreen extends JFrame{
 
     private JButton startGameButton;
     private JPanel panel1;
 
+    /**
+     * close the form
+     */
     public void close(){
         WindowEvent closeWindow = new WindowEvent(this,WindowEvent.WINDOW_CLOSING);
         Toolkit.getDefaultToolkit().getSystemEventQueue().postEvent(closeWindow);
     }
 
+    /**
+     * set up GUI and start music, when button clicked, run Main
+     */
     public startScreen() {
 
         try {
@@ -34,7 +44,7 @@ public class startScreen extends JFrame{
 
         SoundPlayer.loopSound("src/music.wav");
 
-        startGameButton.setSize(800, 800);
+        startGameButton.setSize(800, 700);
         ImageIcon original = new ImageIcon("src/images/begin.jpg");
         Image img = original.getImage().getScaledInstance(700, 700, Image.SCALE_DEFAULT);
         ImageIcon icon = new ImageIcon(img);
@@ -48,6 +58,10 @@ public class startScreen extends JFrame{
         });
     }
 
+    /**
+     * run the form
+     * @param args
+     */
     public static void main(String[] args) {
         SwingUtilities.invokeLater(new Runnable() {
             public void run() {
