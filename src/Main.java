@@ -560,8 +560,8 @@ public class Main extends JFrame{
         String type = c.getType(); //get the type of card
         if(handStuck(h1,h2)){ //if the hand is stuck, clicking a defuse will let the player draw
             if(haveDefuse(h1)){
-                instructions.setText("<html>YOUR HAND IS STUCK! <br/>Click a defuse to enable deck</html>");
-                if(type.equals("defuse")){ //only if the defuse is clicked it can enable the deck
+                instructions.setText("<html>YOUR HAND IS STUCK! <br/>Click a defuse or empty slot <br/> to enable deck</html>");
+                if(type.equals("defuse") || type.equals("empty")){ //only if the defuse or empty is clicked it can enable the deck
                     deck.setEnabled(true);
                 }
             }
@@ -770,6 +770,7 @@ public class Main extends JFrame{
      */
     public void switchPlayer(JButton [] btns, playerHand h1, playerHand h2){
         if(attackPlayed){ //if an attack was played by the other player
+            deck.setEnabled(true); //enable the deck
             updateCardImage(btns, h1); //reveals cards
             instructions.setText("DRAW A CARD!"); //prompts them to draw a card, still can't play any cards
             attackPlayed = false;
@@ -779,7 +780,7 @@ public class Main extends JFrame{
                 j.setEnabled(true);
             }
             updateCardImage(btns, h1); //shows cards
-            instructions.setText("<html>Click on your defuse<br/>to enable deck!</html>"); //prompts the player to click on the defuse to enable the deck
+            instructions.setText("<html>Click on your defuse or empty slot <br/>to enable deck!</html>"); //prompts the player to click on the defuse to enable the deck
         }
         else{ //otherwise, enable the buttons
             for(JButton j : btns){
