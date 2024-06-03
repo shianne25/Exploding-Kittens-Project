@@ -532,8 +532,6 @@ public class Main extends JFrame{
             return true;
         }
         if(def+att+emp == 5 && h2.getHand().size()==5){ //if the only cards left are defuse and attack and the other player can't be attacked, it is stuck, so it returns true
-            System.out.println(att);
-            System.out.println(h2.getHand().size());
             return true;
         }
         else{

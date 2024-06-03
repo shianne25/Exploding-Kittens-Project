@@ -13,7 +13,7 @@ public class endScreen extends JFrame{
     private JButton restartGameButton;
     private JPanel panel1;
     private JButton exit;
-    private static int playerNum;
+    private static int playerNum; //playerNum keeps track of who's turn the game ended on
 
     /**
      * close the form
@@ -43,18 +43,20 @@ public class endScreen extends JFrame{
         setDefaultCloseOperation(startScreen.DISPOSE_ON_CLOSE);
         exit.setSize(600,100);
 
-        restartGameButton.setBorder(null);
-        restartGameButton.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        restartGameButton.setBorder(null); //remove border
+        restartGameButton.setMargin(new java.awt.Insets(0, 0, 0, 0)); //set margins to 0
         exit.setBorder(null);
         exit.setMargin(new java.awt.Insets(0, 0, 0, 0));
 
-        playerNum = num;
+        SoundPlayer.playSound("src/pikmin.wav");
+
+        playerNum = num; //set num to playerNum so playerNum variable can be used when running this form
 
         if(playerNum == 1){ //game ended on 1's turn, so 2 wins
             restartGameButton.setSize(600,450);
             exit.setBackground(Color.decode("#CD9F71"));
             restartGameButton.setBackground(Color.decode("#CD9F71"));
-            ImageIcon original = new ImageIcon("src/images/win2.jpg");
+            ImageIcon original = new ImageIcon("src/images/win2.jpg"); //set image congratulating player 2
             Image img = original.getImage().getScaledInstance(600, 450, Image.SCALE_DEFAULT);
             ImageIcon icon = new ImageIcon(img);
             restartGameButton.setIcon(icon);
@@ -63,7 +65,7 @@ public class endScreen extends JFrame{
             restartGameButton.setSize(600,450);
             exit.setBackground(Color.decode("#ACA39B"));
             restartGameButton.setBackground(Color.decode("#ACA39B"));
-            ImageIcon original = new ImageIcon("src/images/win1.jpg");
+            ImageIcon original = new ImageIcon("src/images/win1.jpg"); //set image congratulating player 1
             Image img = original.getImage().getScaledInstance(600, 450, Image.SCALE_DEFAULT);
             ImageIcon icon = new ImageIcon(img);
             restartGameButton.setIcon(icon);
