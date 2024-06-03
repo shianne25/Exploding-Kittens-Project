@@ -763,7 +763,7 @@ public class Main extends JFrame{
     }
 
     /**
-     * reveals the cards of the specified player and if they weren't attacked, enables their cards
+     * reveals the cards of the specified player and if they weren't attacked, enables their cards, and shows different instructions depending on whether handstuck is true or not
      * @param btns the list of buttons in the player's hand
      * @param h1
      * @param h2
