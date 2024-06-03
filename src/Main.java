@@ -213,7 +213,7 @@ public class Main extends JFrame{
 
     /**
      * reads in the list of card types and their image files -> makes card object of each line, associate card type and image file
-     * @param deck
+     * @param deck , the drawpile
      */
     public static void readCards(drawPile deck){
         File textFile = new File ("src/cardlist.txt");
@@ -239,7 +239,7 @@ public class Main extends JFrame{
 
     /**
      * checks whether the hand has a defuse card
-     * @param h
+     * @param h , the player's hand
      * @return true or false depending on whether the hand has a defuse or not
      */
     public static boolean haveDefuse(playerHand h) {
@@ -253,7 +253,7 @@ public class Main extends JFrame{
 
     /**
      * checks for an empty slot/empty card type in the hand
-     * @param h
+     * @param h , the player's hand
      * @return true or false
      */
     public static boolean haveEmpty(playerHand h){
@@ -267,8 +267,8 @@ public class Main extends JFrame{
 
     /**
      * deals the inital 5 cards to the hand in the parameters. the defuse is included automatically and the other 4 are randomly selected from the drawpile
-     * @param d
-     * @param h
+     * @param d , the drawpile
+     * @param h , the playerhand
      */
     public static void initialDeal(drawPile d, playerHand h) {
         ArrayList<card> list = d.getDrawPile(); //make a separate list of the drawpile
@@ -293,7 +293,7 @@ public class Main extends JFrame{
 
     /**
      * see the top 3 card in the drawpile, sets the instruction text on screen to the top 3
-     * @param d
+     * @param d , the drawpile
      */
     public void seeTheFuture(drawPile d){ //see the future
         card [] topThree = d.getTopThree(); //receive the top three cards on the drawpile
@@ -348,8 +348,8 @@ public class Main extends JFrame{
 
     /**
      * remove the specified card from the hand
-     * @param c
-     * @param h
+     * @param c , the card
+     * @param h , the hand
      */
     public static void removeHand(card c, playerHand h){
         card empty = new card(); //make a new object of card that is empty
@@ -358,7 +358,7 @@ public class Main extends JFrame{
 
     /**
      * remove the defuse from the specified hand
-     * @param h
+     * @param h , the hand
      */
     public void removeDefuse(playerHand h){ //remove the defuse from the hand
         for (card i: h.getHand()){ //check through the hand
@@ -372,8 +372,8 @@ public class Main extends JFrame{
 
     /**
      * change card button image
-     * @param btn
-     * @param file
+     * @param btn , the button that's image is changing
+     * @param file , the image file
      */
     public static void setImage(JButton btn, String file){
         ImageIcon original = new ImageIcon("src/images/"+ file);
@@ -384,8 +384,8 @@ public class Main extends JFrame{
 
     /**
      * updates the card images in the specified hand, by associating the button in the arraylist to the card image file in the hand
-     * @param btns
-     * @param h
+     * @param btns , the buttons in the hand
+     * @param h , the player hand
      */
     public static void updateCardImage(JButton [] btns, playerHand h){ //updates the images of the cards in hand
         for (int i = 0; i<5; i++){
@@ -396,7 +396,7 @@ public class Main extends JFrame{
 
     /**
      * goes through the hand to find if it is all empty slots
-     * @param h
+     * @param h , the player hand
      * @return true if the hand is empty, false if it is not
      */
     public static boolean checkEmpty(playerHand h){  //checks if the hand is empty
@@ -421,7 +421,7 @@ public class Main extends JFrame{
     }
 
     /**
-     * turns all of the cards onto the backside by changing the image to an empty cat
+     * turns all of the cards onto their backside by changing the image to an empty cat
      * @param hand1
      * @param hand2
      */
@@ -435,7 +435,7 @@ public class Main extends JFrame{
     }
 
     /**
-     * the lose method that is called when the player loses by either dying to an exploding kitten or runs out of cards
+     * the method that is called when the player loses by either dying to an exploding kitten or runs out of cards
      * @param x, this is the player that loses
      */
     public void lose(int x){ //make the game end because a player lost
@@ -470,7 +470,7 @@ public class Main extends JFrame{
     }
 
     /**
-     * reinsert the kittene back into the deck
+     * reinsert the kitten back into the deck
      */
     public void reinsertKitten(){
         reinserted = true; //when reinsertKitten is called, the kitten is reinserted, so the game does not have to automatically place it back on top
@@ -541,18 +541,18 @@ public class Main extends JFrame{
 
     /**
      * method to play a card, when a card a clicked, this method is called and checks if that card can be played, then if it can, it plays the card
-     * @param h1
-     * @param h2
-     * @param oneButtons
-     * @param btn
-     * @param d
-     * @param losePlayer
-     * @param changePlayer
+     * @param h1 , the hand that is playing
+     * @param h2 , the other player's hand
+     * @param btns , the buttons in the hand
+     * @param btn , the button card clicked
+     * @param d , the drawpile
+     * @param losePlayer , the player that will lose on this turn
+     * @param changePlayer , the player number to change to
      */
-    public void playCard(playerHand h1, playerHand h2, JButton [] oneButtons, JButton btn, drawPile d, int losePlayer, int changePlayer){
+    public void playCard(playerHand h1, playerHand h2, JButton [] btns, JButton btn, drawPile d, int losePlayer, int changePlayer){
         int index = 0; //index of the card in the hand, first default it to 0
-        for (int i = 0; i<5; i++){ //find index of button in hand 1, oneButtons is correlated to the hand arrayList
-            if(oneButtons[i]==btn){
+        for (int i = 0; i<5; i++){ //find index of button in hand 1, btns is correlated to the hand arrayList
+            if(btns[i]==btn){
                 index = i;
             }
         }
@@ -591,24 +591,24 @@ public class Main extends JFrame{
             else{ //else the game goes on
                 switch (type){ //create different actions for each type played
                     case "future": //if a see the future card is played
-                        updateCardImage(oneButtons, h1); //update the images of cards in hand
+                        updateCardImage(btns, h1); //update the images of cards in hand
                         updateDiscard(c); //adds card clicked to discard and updates the image of the discard pile
                         seeTheFuture(d); //shows to top 3 cards to the instructions
                         cardPlayed = true;
                         break;
                     case "shuffle": //if the shuffle card is played
-                        updateCardImage(oneButtons, h1);
+                        updateCardImage(btns, h1);
                         updateDiscard(c);
                         d.shuffleDeck(); //shuffle the deck
                         cardPlayed = true;
                         break;
                     case "favour": //if a favour is played
                         removeHand(c, h1); //remove card from hand because you cannot lose if a favour is played last because the play receives a card back anyways
-                        updateCardImage(oneButtons, h1);
+                        updateCardImage(btns, h1);
                         updateDiscard(c);
                         doFavour(h1, h2); //player 1 takes a card from player 2
                         if(!haveEmpty(h1)){ //if the player's hand is full, then they cannot draw another card, otherwise the game keeps going and the player can draw a card or play another card
-                            for(JButton j : oneButtons){  //then their turn is over
+                            for(JButton j : btns){  //then their turn is over
                                 j.setEnabled(false);
                             }
                             Timer timer = new Timer(3000, new ActionListener() { //wait to see the new card
@@ -627,9 +627,9 @@ public class Main extends JFrame{
                         break;
                     case "attack": //if an attack is played
                         if(haveEmpty(h2)){ //if hand 2 has space to draw another card
-                            updateCardImage(oneButtons, h1);
+                            updateCardImage(btns, h1);
                             updateDiscard(c);
-                            for(JButton j : oneButtons){ //turn off player 1's buttons immediately
+                            for(JButton j : btns){ //turn off the player's buttons immediately
                                 j.setEnabled(false);
                             }
                             instructions.setText("<html>Player " + changePlayer +" must draw from the pile <br/> and their turn is skipped </html>");
@@ -668,24 +668,24 @@ public class Main extends JFrame{
                         System.out.println("Something probably broke");
                         break;
                 }
-                updateCardImage(oneButtons, h1); //update the images of the cards in the hand
+                updateCardImage(btns, h1); //update the images of the cards in the hand
             }
         }
     }
 
     /**
      * method to draw a card, is called when the drawpile is clicked and it either adds the card to the specified hand, or if an exploding kitten is drawn, then it is defused or the player loses
-     * @param h1
-     * @param oneButtons
-     * @param d
-     * @param losePlayer
-     * @param changePlayer
+     * @param h1 , the hand that is drawing
+     * @param btns , the card buttons in the player's hand
+     * @param d , the drawpile
+     * @param losePlayer , the player that loses on this turn
+     * @param changePlayer , the other player's number
      */
-    public void drawCard(playerHand h1, JButton [] oneButtons, drawPile d, int losePlayer, int changePlayer){
+    public void drawCard(playerHand h1, JButton [] btns, drawPile d, int losePlayer, int changePlayer){
         cardPlayed = false;
         card c = d.getTopCard(); //take the top card on the drawpile
         if (c.getType().equals("kitten")) { //if the card is an exploding kitten
-            for (JButton j : oneButtons) { //disable the buttons in that hand
+            for (JButton j : btns) { //disable the buttons in that hand
                 j.setEnabled(false);
             }
             ImageIcon original = new ImageIcon("src/images/boom.png"); //update the stack image with an explosion animation
@@ -740,13 +740,13 @@ public class Main extends JFrame{
             for (card x : h1.getHand()) { //go through hand
                 if (x.getType().equals("empty")) { //if there's an empty slot
                     h1.replaceCard(x, c); //replace the empty card with the card drawn
-                    updateCardImage(oneButtons, h1);
+                    updateCardImage(btns, h1);
                     d.removeCard(c); //remove the card from the drawpile
                     instructions.setText("<html> LOOK AT YOUR <br/> NEW CARD </html>");
                     break;
                 }
             }
-            for (JButton j : oneButtons) { //disable the buttons in hand
+            for (JButton j : btns) { //disable the buttons in hand
                 j.setEnabled(false);
             }
             Timer timer = new Timer(4000, new ActionListener() { //wait 4 seconds for the player to see the new card they drew
@@ -765,8 +765,8 @@ public class Main extends JFrame{
     /**
      * reveals the cards of the specified player and if they weren't attacked, enables their cards, and shows different instructions depending on whether handstuck is true or not
      * @param btns the list of buttons in the player's hand
-     * @param h1
-     * @param h2
+     * @param h1 , the hand of the player whose turn it is
+     * @param h2 , the other player
      */
     public void switchPlayer(JButton [] btns, playerHand h1, playerHand h2){
         if(attackPlayed){ //if an attack was played by the other player

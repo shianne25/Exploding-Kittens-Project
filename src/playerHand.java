@@ -31,8 +31,8 @@ public class playerHand {
 
     /**
      * replace card 1 with card 2 in the hand
-     * @param c1
-     * @param c2
+     * @param c1 , the card getting replaced
+     * @param c2 , the replacement card
      */
     public void replaceCard(card c1, card c2){
         int index = hand.indexOf(c1); //find the index of the card in the hand
