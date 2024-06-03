@@ -23,7 +23,7 @@ public class playerHand {
 
     /**
      * add card object to the player hand
-     * @param card c
+     * @param c
      */
     public void addHand(card c){
         hand.add(c); //add card to hand
@@ -31,8 +31,8 @@ public class playerHand {
 
     /**
      * replace card 1 with card 2 in the hand
-     * @param card c1
-     * @param card c2
+     * @param c1
+     * @param c2
      */
     public void replaceCard(card c1, card c2){
         int index = hand.indexOf(c1); //find the index of the card in the hand

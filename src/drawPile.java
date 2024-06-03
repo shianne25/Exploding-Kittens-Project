@@ -15,7 +15,7 @@ public class drawPile {
 
     /**
      * add a card to the deck
-     * @param card c
+     * @param c
      */
     public static void addCard(card c){ //add card to the drawpile
         fullDeck.add(c);
@@ -23,7 +23,7 @@ public class drawPile {
 
     /**
      * add a card to the bottom of the deck
-     * @param card c
+     * @param c
      */
     public static void addBottom(card c){ //add card to the bottom of the pile
         fullDeck.add(fullDeck.size(), c);
@@ -31,10 +31,10 @@ public class drawPile {
 
     /**
      * add a card to the middle of the deck
-     * @param card c
+     * @param c
      */
     public static void addMid(card c){ //add card to the middle of the pile
-        fullDeck.add(fullDeck.size()/2, c);
+        fullDeck.add(fullDeck.size()/2, c); //use the middle index to insert the card
     }
 
     /**
@@ -64,7 +64,7 @@ public class drawPile {
 
     /**
      * removes a specified card in the deck
-     * @param card c
+     * @param c
      */
     public static void removeCard(card c){ //remove card from pile
         fullDeck.remove(c);
