@@ -24,7 +24,7 @@ public class endScreen extends JFrame{
     }
 
     /**
-     * set up GUI, change button image according to who lost, when button clicked, run Main
+     * constructor that sets up GUI, changes button image according to who lost, when button clicked, run Main
      */
     public endScreen(int num) { //num is the player who lost
 

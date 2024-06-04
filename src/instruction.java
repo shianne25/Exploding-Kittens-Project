@@ -18,7 +18,7 @@ public class instruction extends JFrame{
     private JButton playGame;
 
     /**
-     * method to make the instruction form and return to startScreen or run the game
+     * constructor that makes instruction form and opens the startScreen when returnStart button clicked or run the game when playGame button clicked
      */
     public instruction(){
         setTitle("Instructions");
